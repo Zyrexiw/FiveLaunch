@@ -51,8 +51,11 @@ const btnQuickLaunch = document.getElementById('btn-quick-launch');
 
 document.addEventListener('DOMContentLoaded', async () => {
   appConfig = await window.electronAPI.loadConfig();
+  if (!appConfig.language) {
+    appConfig.language = 'fr';
+  }
   
-  setLanguage(appConfig.language || 'fr');
+  setLanguage(appConfig.language);
 
   if (!appConfig.fivemPath) {
     const detectedPath = await window.electronAPI.detectFiveMPath();
@@ -111,6 +114,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnClearCache.addEventListener('click', handleClearCache);
   if (btnCheckUpdate) btnCheckUpdate.addEventListener('click', handleCheckUpdate);
   btnQuickLaunch.addEventListener('click', handleQuickLaunch);
+
+  if (window.electronAPI.onUpdateAvailable) {
+    window.electronAPI.onUpdateAvailable(async (res) => {
+      showToast('toastUpdateAvailable', 'info');
+      const msg = appConfig.language === 'fr'
+        ? `Une nouvelle version (${res.latestVersion}) est disponible ! Télécharger et installer la mise à jour maintenant ?`
+        : `A new version (${res.latestVersion}) is available! Download and install update now?`;
+      const confirmed = await showConfirmModal(msg);
+      if (confirmed) {
+        showToast(appConfig.language === 'fr' ? 'Téléchargement de la mise à jour...' : 'Downloading update...', 'info');
+        window.electronAPI.startUpdateDownload();
+      }
+    });
+  }
 
   btnDetectGTAV.addEventListener('click', handleDetectGTAV);
   btnBrowseGTAV.addEventListener('click', handleBrowseGTAV);
@@ -528,10 +545,11 @@ function showConfirmModal(message) {
     const btnCancel = document.getElementById('btn-confirm-cancel');
     const btnOk = document.getElementById('btn-confirm-ok');
 
-    const dict = window.i18n.translations[appConfig.language] || window.i18n.translations['en'];
+    const currentLang = (appConfig && appConfig.language) ? appConfig.language : 'fr';
+    const dict = window.i18n.translations[currentLang] || window.i18n.translations['fr'];
     document.getElementById('confirm-title').innerText = dict.confirmTitle || 'Confirmation';
-    btnCancel.innerText = dict.modalBtnCancel || 'Cancel';
-    btnOk.innerText = dict.modalBtnConfirm || 'Confirm';
+    btnCancel.innerText = dict.modalBtnCancel || 'Annuler';
+    btnOk.innerText = dict.modalBtnConfirm || 'Confirmer';
 
     msgEl.innerText = message;
     modal.classList.remove('hidden');
@@ -561,11 +579,12 @@ async function handleCheckUpdate() {
     const res = await window.electronAPI.checkUpdates();
     if (res && res.hasUpdate) {
       const msg = appConfig.language === 'fr'
-        ? `Une nouvelle version (${res.latestVersion}) est disponible sur GitHub ! Télécharger la mise à jour ?`
-        : `A new version (${res.latestVersion}) is available on GitHub! Download update now?`;
+        ? `Une nouvelle version (${res.latestVersion}) est disponible ! Télécharger et installer la mise à jour maintenant ?`
+        : `A new version (${res.latestVersion}) is available! Download and install update now?`;
       const confirmed = await showConfirmModal(msg);
-      if (confirmed && res.releaseUrl) {
-        window.electronAPI.openExternal(res.releaseUrl);
+      if (confirmed) {
+        showToast(appConfig.language === 'fr' ? 'Téléchargement de la mise à jour...' : 'Downloading update...', 'info');
+        window.electronAPI.startUpdateDownload();
       }
     } else {
       showToast('toastNoUpdate', 'success');

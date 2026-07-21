@@ -8,40 +8,26 @@ let mainWindow;
 let splashWindow;
 const configPath = path.join(app.getPath('userData'), 'fivelaunch_config.json');
 
-function checkGitHubUpdate(repo = 'Zyrexiw/FiveLaunch') {
-  return new Promise((resolve) => {
-    const req = https.get(
-      `https://api.github.com/repos/${repo}/releases/latest`,
-      { headers: { 'User-Agent': 'FiveLaunch-App' } },
-      (res) => {
-        let body = '';
-        res.on('data', (chunk) => { body += chunk; });
-        res.on('end', () => {
-          try {
-            if (res.statusCode === 200) {
-              const release = JSON.parse(body);
-              const latestVersion = (release.tag_name || release.name || '').replace(/^v/, '');
-              const currentVersion = app.getVersion();
-              if (latestVersion && latestVersion !== currentVersion) {
-                resolve({
-                  hasUpdate: true,
-                  latestVersion,
-                  currentVersion,
-                  releaseUrl: release.html_url,
-                  notes: release.body
-                });
-                return;
-              }
-            }
-            resolve({ hasUpdate: false });
-          } catch (e) {
-            resolve({ hasUpdate: false });
-          }
+const { autoUpdater } = require('electron-updater');
+
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = true;
+
+function checkAppUpdate() {
+  return new Promise(async (resolve) => {
+    try {
+      const res = await autoUpdater.checkForUpdates();
+      if (res && res.updateInfo && res.updateInfo.version !== app.getVersion()) {
+        resolve({
+          hasUpdate: true,
+          latestVersion: res.updateInfo.version
         });
+      } else {
+        resolve({ hasUpdate: false });
       }
-    );
-    req.on('error', () => resolve({ hasUpdate: false }));
-    req.setTimeout(5000, () => { req.destroy(); resolve({ hasUpdate: false }); });
+    } catch (e) {
+      resolve({ hasUpdate: false });
+    }
   });
 }
 
@@ -105,7 +91,7 @@ async function runStartupSequence() {
 
   let updateInfo = { hasUpdate: false };
   try {
-    updateInfo = await checkGitHubUpdate('Zyrexiw/FiveLaunch');
+    updateInfo = await checkAppUpdate();
   } catch (e) {}
 
   await new Promise(r => setTimeout(r, 500));
@@ -144,8 +130,16 @@ ipcMain.on('open-external', (event, url) => {
   if (url) shell.openExternal(url);
 });
 
-ipcMain.handle('check-updates', async (event, repo) => {
-  return await checkGitHubUpdate(repo || 'Zyrexiw/FiveLaunch');
+ipcMain.handle('check-updates', async () => {
+  return await checkAppUpdate();
+});
+
+ipcMain.on('start-update-download', () => {
+  autoUpdater.downloadUpdate();
+});
+
+autoUpdater.on('update-downloaded', () => {
+  autoUpdater.quitAndInstall();
 });
 
 ipcMain.on('window-control', (event, action) => {

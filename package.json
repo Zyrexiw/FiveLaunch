@@ -1,6 +1,6 @@
 {
   "name": "fivelaunch",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "A modern, beautiful and fast FiveM launcher with server lists, gamebuild support, cache cleaning and multilanguage UI.",
   "main": "main.js",
   "scripts": {
@@ -10,7 +10,9 @@
   },
   "author": "Zyrexiw",
   "license": "MIT",
-  "dependencies": {},
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  },
   "devDependencies": {
     "electron": "^31.3.0",
     "electron-builder": "^24.13.3"
@@ -18,6 +20,13 @@
   "build": {
     "appId": "com.fivelaunch.app",
     "productName": "FiveLaunch",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Zyrexiw",
+        "repo": "FiveLaunch"
+      }
+    ],
     "win": {
       "target": "nsis",
       "icon": "build/icon.png"

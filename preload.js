@@ -11,7 +11,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   detectGTAVPath: () => ipcRenderer.invoke('detect-gtav-path'),
   selectGTAVPath: () => ipcRenderer.invoke('select-gtav-path'),
   cleanGTAV: (gtavPath) => ipcRenderer.invoke('clean-gtav', gtavPath),
-  checkUpdates: (repo) => ipcRenderer.invoke('check-updates', repo),
+  checkUpdates: () => ipcRenderer.invoke('check-updates'),
   openExternal: (url) => ipcRenderer.send('open-external', url),
-  onSplashUpdate: (callback) => ipcRenderer.on('splash-update', (event, data) => callback(data))
+  startUpdateDownload: () => ipcRenderer.send('start-update-download'),
+  onSplashUpdate: (callback) => ipcRenderer.on('splash-update', (event, data) => callback(data)),
+  onUpdateAvailable: (callback) => ipcRenderer.on('update-available', (event, data) => callback(data))
 });
