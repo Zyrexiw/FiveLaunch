@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>FiveLaunch</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      width: 100vw;
+      height: 100vh;
+      background: #090a0f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      -webkit-app-region: drag;
+    }
+    .logo-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-glow {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.4) 0%, rgba(6, 182, 212, 0) 70%);
+      animation: pulse 2s infinite ease-in-out;
+      border-radius: 50%;
+    }
+    .logo-box {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      background: #111319;
+      border: 2px solid rgba(6, 182, 212, 0.4);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.25);
+    }
+    .logo-text {
+      font-size: 38px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-style: italic;
+    }
+    .app-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .status-text {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 28px;
+      height: 18px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+    .progress-container {
+      width: 260px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.6);
+    }
+    .footer-note {
+      position: absolute;
+      bottom: 16px;
+      font-size: 11px;
+      color: #475569;
+      letter-spacing: 1px;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 0.9; }
+    }
+  </style>
+</head>
+<body>
+  <div class="logo-container">
+    <div class="logo-glow"></div>
+    <div class="logo-box">
+      <span class="logo-text">F</span>
+    </div>
+  </div>
+  <div class="app-title">FiveLaunch</div>
+  <div class="status-text" id="status-text">Initialisation...</div>
+  <div class="progress-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+  <div class="footer-note">v1.0.0</div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const statusText = document.getElementById('status-text');
+    const progressBar = document.getElementById('progress-bar');
+
+    if (window.electronAPI && window.electronAPI.onSplashUpdate) {
+      window.electronAPI.onSplashUpdate((data) => {
+        if (data.text) statusText.innerText = data.text;
+        if (typeof data.progress === 'number') progressBar.style.width = data.progress + '%';
+      });
+    }
+  </script>
+</body>
+</html>
